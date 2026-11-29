@@ -1,0 +1,53 @@
+:root {
+  --bg: #0f172a;
+  --sidebar: #111827;
+  --card: #1e293b;
+  --border: #334155;
+  --accent: #3b82f6;
+  --accent-h: #2563eb;
+  --text: #f8fafc;
+  --muted: #94a3b8;
+  --danger: #ef4444;
+  --ok: #22c55e;
+}
+* { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+body { margin: 0; background: var(--bg); color: var(--text); min-height: 100vh; }
+.hidden { display: none !important; }
+.center-box { display: flex; align-items: center; justify-content: center; min-height: 100vh; padding: 1rem; }
+.card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 1.5rem; width: 100%; max-width: 420px; }
+input, button { padding: 0.6rem 0.85rem; border-radius: 8px; border: 1px solid var(--border); font-size: 0.92rem; }
+input { background: var(--bg); color: var(--text); width: 100%; margin-bottom: 0.75rem; }
+button { background: var(--accent); color: white; border: none; cursor: pointer; font-weight: 600; transition: 0.15s; }
+button:hover { background: var(--accent-h); }
+button.secondary { background: var(--border); }
+button.danger { background: var(--danger); }
+button.sm { padding: 0.4rem 0.65rem; font-size: 0.82rem; }
+.layout { display: flex; min-height: 100vh; }
+aside { width: 240px; background: var(--sidebar); border-right: 1px solid var(--border); padding: 1.2rem; display: flex; flex-direction: column; justify-content: space-between; flex-shrink: 0; }
+.brand { font-size: 1.25rem; font-weight: 700; margin-bottom: 1.2rem; }
+.nav-btn { width: 100%; text-align: left; background: transparent; color: var(--muted); border: 1px solid transparent; margin-bottom: 0.35rem; }
+.nav-btn.active, .nav-btn:hover { background: var(--card); color: var(--text); border-color: var(--border); }
+main { flex: 1; padding: 1.5rem; max-width: 1200px; width: 100%; margin: 0 auto; }
+.topbar { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem; margin-bottom: 1.2rem; background: var(--card); padding: 0.9rem 1.2rem; border-radius: 12px; border: 1px solid var(--border); }
+.toolbar { display: flex; gap: 0.6rem; flex-wrap: wrap; margin-bottom: 1rem; align-items: center; justify-content: space-between; }
+.breadcrumb { display: flex; gap: 0.4rem; align-items: center; color: var(--muted); font-size: 0.95rem; flex-wrap: wrap; }
+.breadcrumb span { cursor: pointer; color: var(--accent); }
+.dropzone { border: 2px dashed var(--border); border-radius: 12px; padding: 1rem; text-align: center; color: var(--muted); margin-bottom: 1rem; transition: 0.2s; }
+.dropzone.drag { border-color: var(--accent); background: rgba(59,130,246,0.1); color: var(--text); }
+table { width: 100%; border-collapse: collapse; background: var(--card); border-radius: 12px; overflow: hidden; border: 1px solid var(--border); }
+th, td { padding: 0.8rem 1rem; text-align: left; border-bottom: 1px solid var(--border); }
+th { color: var(--muted); font-size: 0.8rem; text-transform: uppercase; }
+tr:last-child td { border-bottom: none; }
+tr:hover { background: rgba(255,255,255,0.02); }
+.item-name { cursor: pointer; display: flex; align-items: center; gap: 0.5rem; font-weight: 500; }
+.grid-people { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 0.9rem; margin-top: 1rem; }
+.person-card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 1rem; cursor: pointer; transition: 0.15s; }
+.person-card:hover { border-color: var(--accent); }
+.quota-bar { width: 180px; height: 8px; background: var(--bg); border-radius: 99px; overflow: hidden; margin-top: 4px; }
+.quota-fill { height: 100%; background: var(--accent); }
+.modal { position: fixed; inset: 0; background: rgba(0,0,0,0.75); display: flex; align-items: center; justify-content: center; padding: 1rem; z-index: 50; }
+.modal-content { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 1.5rem; max-width: 720px; width: 100%; max-height: 90vh; overflow: auto; }
+@media (max-width: 768px) {
+  .layout { flex-direction: column; }
+  aside { width: 100%; border-right: none; border-bottom: 1px solid var(--border); }
+}

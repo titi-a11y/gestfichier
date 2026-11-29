@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PriveCloud</title>
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+
+<div id="setupView" class="center-box hidden">
+  <div class="card">
+    <h2 style="margin-top:0">Configuration initiale</h2>
+    <p style="color:var(--muted);font-size:0.9rem">Premier lancement : configure ton compte admin et le quota par defaut.</p>
+    <label style="font-size:0.85rem;color:var(--muted)">Identifiant Admin</label>
+    <input type="text" id="setupUser" placeholder="ex: admin">
+    <label style="font-size:0.85rem;color:var(--muted)">Mot de passe Admin</label>
+    <input type="password" id="setupPass" placeholder="Mot de passe">
+    <label style="font-size:0.85rem;color:var(--muted)">Quota par defaut (Mo)</label>
+    <input type="number" id="setupQuota" value="5120">
+    <button style="width:100%" onclick="runSetup()">Valider</button>
+    <p id="setupErr" style="color:var(--danger);font-size:0.85rem;margin-bottom:0"></p>
+  </div>
+</div>
+
+<div id="loginView" class="center-box hidden">
+  <div class="card">
+    <h2 style="margin-top:0">Connexion - PriveCloud</h2>
+    <p style="color:var(--muted);font-size:0.9rem">Entre ton nom d'utilisateur et ton mot de passe.</p>
+    <label style="font-size:0.85rem;color:var(--muted)">Nom d'utilisateur</label>
+    <input type="text" id="loginUser" placeholder="Nom d'utilisateur" autocomplete="username">
+    <label style="font-size:0.85rem;color:var(--muted)">Mot de passe</label>
+    <input type="password" id="loginPass" placeholder="Mot de passe" autocomplete="current-password" onkeydown="if(event.key==='Enter')login()">
+    <button style="width:100%" onclick="login()">Se connecter</button>
+    <p id="loginErr" style="color:var(--danger);font-size:0.85rem;margin-bottom:0"></p>
+  </div>
+</div>
+
+<div id="appView" class="layout hidden">
+  <aside>
+    <div>
+      <div class="brand">PriveCloud</div>
+      <button class="nav-btn active" id="nav-files" onclick="switchTab('files')">Mes fichiers</button>
+      <button class="nav-btn" id="nav-people" onclick="switchTab('people')">Dossiers personnes</button>
+      <button class="nav-btn" id="nav-shares" onclick="switchTab('shares')">Partages</button>
+      <button class="nav-btn hidden" id="nav-users" onclick="switchTab('users')">Utilisateurs (Admin)</button>
+      <button class="nav-btn" id="nav-account" onclick="switchTab('account')">Mon compte</button>
+      <button class="nav-btn" id="nav-settings" onclick="switchTab('settings')">Parametres</button>
+    </div>
+    <div>
+      <div id="sideUser" style="font-size:0.85rem;color:var(--muted);margin-bottom:0.6rem"></div>
+      <button class="secondary" style="width:100%" onclick="logout()">Se deconnecter</button>
+    </div>
+  </aside>
+
+  <main>
+    <div class="topbar">
+      <div id="pageTitle" style="font-weight:700;font-size:1.1rem">Mes fichiers</div>
+      <div style="font-size:0.8rem;color:var(--muted)">
+        <span id="quotaText">0 / 0 Mo</span>
+        <div class="quota-bar"><div id="quotaFill" class="quota-fill" style="width:0%"></div></div>
+      </div>
+    </div>
+
+    <section id="tab-files">
+      <div class="toolbar">
+        <div class="breadcrumb" id="breadcrumb"></div>
+        <div style="display:flex;gap:0.5rem;flex-wrap:wrap">
+          <button class="secondary sm" onclick="createFolder()">+ Dossier</button>
+          <button class="sm" onclick="document.getElementById('fileInput').click()">+ Fichiers</button>
+          <input type="file" id="fileInput" multiple class="hidden" onchange="uploadFiles(this.files)">
+        </div>
+      </div>
+      <div class="dropzone" id="dropzone">Glisse-depose tes fichiers ici pour les envoyer</div>
+      <table>
+        <thead><tr><th>Nom</th><th>Taille</th><th>Actions</th></tr></thead>
+        <tbody id="fileList"></tbody>
+      </table>
+    </section>
+
+    <section id="tab-people" class="hidden">
+      <div class="card" style="max-width:100%;margin-bottom:1rem">
+        <h3 style="margin-top:0">Creer un dossier pour une personne</h3>
+        <div style="display:flex;gap:0.6rem;flex-wrap:wrap">
+          <input id="personNameInput" placeholder="Nom ou pseudo de la personne (ex: Leo, Claire)" style="flex:1;margin:0">
+          <button onclick="createPersonFolder()">Creer le dossier</button>
+        </div>
+      </div>
+      <div class="grid-people" id="peopleGrid"></div>
+    </section>
+
+    <section id="tab-shares" class="hidden">
+      <table>
+        <thead><tr><th>Fichier</th><th>Lien public</th><th>Action</th></tr></thead>
+        <tbody id="shareList"></tbody>
+      </table>
+    </section>
+
+    <section id="tab-users" class="hidden">
+      <div class="card" style="max-width:100%;margin-bottom:1rem">
+        <h3 style="margin-top:0">Creer un nouvel utilisateur</h3>
+        <div style="display:flex;gap:0.6rem;flex-wrap:wrap">
+          <input id="newU" placeholder="Identifiant (ex: lucas)" style="flex:1;margin:0">
+          <input id="newP" type="password" placeholder="Mot de passe" style="flex:1;margin:0">
+          <input id="newQ" type="number" value="5120" placeholder="Quota (Mo)" style="width:140px;margin:0">
+          <button onclick="createUser()">Creer</button>
+        </div>
+      </div>
+      <table>
+        <thead><tr><th>Utilisateur</th><th>Role</th><th>Stockage</th><th>Actions</th></tr></thead>
+        <tbody id="userList"></tbody>
+      </table>
+    </section>
+
+    <section id="tab-account" class="hidden">
+      <div class="card">
+        <h3 style="margin-top:0">Changer mon mot de passe</h3>
+        <label style="font-size:0.85rem;color:var(--muted)">Mot de passe actuel</label>
+        <input type="password" id="curPass">
+        <label style="font-size:0.85rem;color:var(--muted)">Nouveau mot de passe</label>
+        <input type="password" id="newPass">
+        <button onclick="changeMyPassword()">Mettre a jour</button>
+        <p id="passMsg" style="font-size:0.85rem;margin-bottom:0"></p>
+      </div>
+    </section>
+
+    <section id="tab-settings" class="hidden">
+      <div class="card" style="max-width:600px">
+        <h3 style="margin-top:0">Parametres & Acces</h3>
+        <p style="color:var(--muted);font-size:0.9rem">Adresse de cette instance : <strong id="currentOrigin" style="color:var(--text)"></strong></p>
+        <div id="adminSettingsBox" class="hidden">
+          <label style="font-size:0.85rem;color:var(--muted)">Quota par defaut pour les nouveaux comptes (Mo)</label>
+          <input type="number" id="defaultQuotaInput" value="5120">
+          <button onclick="saveDefaultQuota()">Enregistrer le quota par defaut</button>
+          <p id="settingsMsg" style="font-size:0.85rem;margin-bottom:0"></p>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<div id="previewModal" class="modal hidden" onclick="if(event.target===this)this.classList.add('hidden')">
+  <div class="modal-content" style="text-align:center">
+    <div id="previewBody"></div>
+    <button class="secondary" style="margin-top:1rem" onclick="document.getElementById('previewModal').classList.add('hidden')">Fermer</button>
+  </div>
+</div>
+
+<script src="/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,62 @@
+{
+  "_comment": "DO NOT EDIT: FILE GENERATED AUTOMATICALLY BY PTERODACTYL PANEL - PTERODACTYL.IO",
+  "meta": {
+    "version": "PTDL_v2",
+    "update_url": null
+  },
+  "exported_at": "2026-11-29T10:09:00+01:00",
+  "name": "PriveCloud v2",
+  "author": "admin@privecloud.local",
+  "description": "Cloud prive multi-utilisateurs avec dossiers personnes, partage de fichiers et configuration au premier lancement.",
+  "features": null,
+  "docker_images": {
+    "Node.js 20": "ghcr.io/pterodactyl/yolks:nodejs_20"
+  },
+  "file_denylist": [],
+  "startup": "node server.js",
+  "config": {
+    "files": "{}",
+    "startup": "{\r\n    \"done\": \"PriveCloud v2 demarre avec succes !\"\r\n}",
+    "logs": "{}",
+    "stop": "^C"
+  },
+  "scripts": {
+    "installation": {
+      "script": "#!/bin/bash\nmkdir -p /mnt/server\ncd /mnt/server || exit 1\n\nif [ -n \"${REPO_ZIP_URL}\" ]; then\n  curl -sSL \"${REPO_ZIP_URL}\" -o cloud.zip\n  unzip -o cloud.zip\n  if [ -d \"privecloud\" ]; then\n    cp -rn privecloud/* .\n    rm -rf privecloud\n  fi\n  rm -f cloud.zip\nelse\n  mkdir -p routes public\n  curl -sSL \"https://raw.githubusercontent.com/${GITHUB_REPO}/main/package.json\" -o package.json\n  curl -sSL \"https://raw.githubusercontent.com/${GITHUB_REPO}/main/server.js\" -o server.js\n  curl -sSL \"https://raw.githubusercontent.com/${GITHUB_REPO}/main/routes/auth.js\" -o routes/auth.js\n  curl -sSL \"https://raw.githubusercontent.com/${GITHUB_REPO}/main/routes/files.js\" -o routes/files.js\n  curl -sSL \"https://raw.githubusercontent.com/${GITHUB_REPO}/main/routes/admin.js\" -o routes/admin.js\n  curl -sSL \"https://raw.githubusercontent.com/${GITHUB_REPO}/main/public/index.html\" -o public/index.html\n  curl -sSL \"https://raw.githubusercontent.com/${GITHUB_REPO}/main/public/style.css\" -o public/style.css\n  curl -sSL \"https://raw.githubusercontent.com/${GITHUB_REPO}/main/public/app.js\" -o public/app.js\nfi\n\nnpm install --production\nchown -R 1000:1000 /mnt/server",
+      "container": "ghcr.io/pterodactyl/installers:alpine",
+      "entrypoint": "ash"
+    }
+  },
+  "variables": [
+    {
+      "name": "Depot GitHub (User/Repo)",
+      "description": "Format PSEUDO/DEPOT si tu utilises les fichiers sur GitHub.",
+      "env_variable": "GITHUB_REPO",
+      "default_value": "TON_PSEUDO/privecloud",
+      "user_viewable": true,
+      "user_editable": true,
+      "rules": "required|string",
+      "field_type": "text"
+    },
+    {
+      "name": "URL ZIP (optionnel)",
+      "description": "Lien direct vers un ZIP si tu ne passes pas par raw.githubusercontent.com.",
+      "env_variable": "REPO_ZIP_URL",
+      "default_value": "",
+      "user_viewable": true,
+      "user_editable": true,
+      "rules": "nullable|string",
+      "field_type": "text"
+    },
+    {
+      "name": "Cle secrete de session",
+      "description": "Cle utilisee pour chiffrer les sessions.",
+      "env_variable": "SESSION_SECRET",
+      "default_value": "change-moi-cle-secrete-987654321",
+      "user_viewable": true,
+      "user_editable": true,
+      "rules": "required|string|min:8",
+      "field_type": "text"
+    }
+  ]
+}
